@@ -1,6 +1,6 @@
 import { compareManifests, compareReceipt, parseManifest, parseReceipt } from './compare.mjs';
 import { folderLimits, manifestFromFolder, serializeManifest } from './folder.mjs';
-import { renderReport } from './report.mjs';
+import { renderHtmlReport, renderReport } from './report.mjs';
 
 const get = (id) => document.getElementById(id);
 const formatNumber = new Intl.NumberFormat().format;
@@ -12,6 +12,7 @@ const shareExample = get('share-example');
 const results = get('results');
 const reportEvidence = get('report-evidence');
 const downloadReport = get('download-report');
+const downloadHtmlReport = get('download-html-report');
 const loadSize = 40;
 
 const slots = {
@@ -51,7 +52,7 @@ function renderControls() {
   const hashing = Object.values(slots).some((slot) => slot.selected?.controller);
   exampleButton.disabled = busy;
   compareButton.disabled = busy || hashing || !slots.before.selected || !slots.after.selected;
-  reportEvidence.disabled = downloadReport.disabled = busy || !diff;
+  reportEvidence.disabled = downloadHtmlReport.disabled = downloadReport.disabled = busy || !diff;
   get('prefix-control').hidden = !slots.receipt.selected;
   for (const [key, slot] of Object.entries(slots)) {
     const { selected } = slot;
@@ -336,6 +337,9 @@ function downloadFile(content, type, filename) {
 }
 downloadReport.addEventListener('click', () => {
   downloadFile(renderReport(diff, receiptResults, reportEvidence.checked), 'text/markdown;charset=utf-8', 'bundlediff-report.md');
+});
+downloadHtmlReport.addEventListener('click', () => {
+  downloadFile(renderHtmlReport(diff, receiptResults, reportEvidence.checked), 'text/html;charset=utf-8', 'bundlediff-report.html');
 });
 shareExample.addEventListener('click', async (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

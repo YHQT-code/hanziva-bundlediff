@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { compareManifests, compareReceipt } from '../src/compare.mjs';
-import { renderReport } from '../src/report.mjs';
+import { renderHtmlReport, renderReport } from '../src/report.mjs';
 
-test('a report includes totals and opt-in evidence without granting filenames Markdown syntax', () => {
-  const path = 'private/```\n[remote](https://example.invalid)\t\u2028\u202e\u{e0001}';
+test('reports keep evidence opt-in and display filenames as text', () => {
+  const path = 'private/```\n[remote](https://example.invalid)\t<img src=x>&\u2028\u202e\u{e0001}';
   const outputPath = `private-prefix/${path}`;
   const previous = { path, size: 5, sha256: 'a'.repeat(64) };
   const current = { path, size: 5, sha256: 'b'.repeat(64) };
@@ -37,4 +37,13 @@ test('a report includes totals and opt-in evidence without granting filenames Ma
   assert.deepEqual(manifestFields.slice(2), [previous.sha256, current.sha256]);
   assert.equal(JSON.parse(receiptFields[1]), outputPath);
   assert.deepEqual(receiptFields.slice(2), [current.sha256, current.sha256]);
+
+  const htmlSummary = renderHtmlReport(diff, receipt);
+  assert.doesNotMatch(htmlSummary, /private|example\.invalid|[ab]{64}|<details>/);
+
+  const htmlDetails = renderHtmlReport(diff, receipt, true);
+  assert.match(htmlDetails, /<details>\s*<summary>Modified \(1\)<\/summary>/);
+  assert.match(htmlDetails, /<details>\s*<summary>Matched \(1\)<\/summary>/);
+  assert.match(htmlDetails, /&lt;img src=x&gt;&amp;/);
+  assert.doesNotMatch(htmlDetails, /<(?:img|script|iframe)\b|[\p{Cf}\p{Zl}\p{Zp}]/u);
 });
