@@ -63,6 +63,15 @@ test('manifest validation rejects nonportable paths and conflicting path trees',
   assert.throws(() => parseManifest(manifest([file('cafe\u0301.txt')])), /Unicode NFC/);
 });
 
+test('portable path validation rejects ligature aliases and preserves dotless i', () => {
+  assert.throws(
+    () => parseManifest(manifest([file('oﬃce/item.txt'), file('office/another.txt')])),
+    /repeats or conflicts/,
+  );
+  const distinct = [file('ı.txt'), file('i.txt')];
+  assert.deepEqual(parseManifest(manifest(distinct)).files, distinct);
+});
+
 test('document validation rejects duplicate JSON keys, bad hashes and unsafe sizes', () => {
   assert.throws(
     () => parseManifest('{"format":"wrong","f\\u006frmat":"hanziva-fileledger/v1","files":[]}'),

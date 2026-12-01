@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare two SHA-256 file manifests and check a run receipt locally in your browser.">
+  <meta name="description" content="Compare folders or SHA-256 file manifests and check a run receipt locally in your browser.">
   <meta property="og:title" content="BundleDiff · Compare file deliveries">
   <meta property="og:description" content="See how two deliveries differ, even when an edited file has the same byte count.">
   <meta property="og:url" content="https://yhqt-code.github.io/hanziva-bundlediff/?example=1">
@@ -13,7 +13,7 @@
   <meta property="og:image:alt" content="BundleDiff comparing a sample delivery with one added, removed, modified and unchanged file.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f6f4ee">
-  <title>BundleDiff | Compare delivery manifests</title>
+  <title>BundleDiff | Compare file deliveries</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.mjs"></script>
 </head>
@@ -32,8 +32,8 @@
   <main class="page-width" id="main">
     <section class="intro" aria-labelledby="title">
       <div>
-        <h1 id="title">Compare delivery manifests</h1>
-        <p>See which files were added, removed, or modified. Check the output a run receipt recorded against the latest manifest.</p>
+        <h1 id="title">Compare file deliveries</h1>
+        <p>Choose local folders or SHA-256 manifests. Find added, removed, and modified files, and check a run receipt against the latest delivery.</p>
       </div>
       <div class="intro-actions">
         <button class="action action-primary" id="load-example" type="button">Load example <span aria-hidden="true">↗</span></button>
@@ -47,19 +47,43 @@
           <label class="file-pick" for="before-file">
             <input id="before-file" class="visually-hidden file-input" type="file" accept=".json,application/json" aria-describedby="before-name">
             <span class="file-number" aria-hidden="true">A</span>
-            <span class="file-content"><strong>Before manifest</strong><span id="before-name" class="file-name">Choose a FileLedger JSON</span></span>
+            <span class="file-content"><strong>Before</strong><span id="before-name" class="file-name" aria-live="polite">Choose a FileLedger JSON</span></span>
             <span class="file-plus" aria-hidden="true">+</span>
           </label>
-          <button class="source-clear" type="button" data-clear="before" aria-label="Clear before manifest" hidden>Clear</button>
+          <button class="source-clear" type="button" data-clear="before" aria-label="Clear before input" hidden>Clear</button>
+          <div class="source-options" id="before-folder-options">
+            <label class="source-action folder-pick" for="before-folder">
+              <input id="before-folder" class="visually-hidden folder-input" type="file" webkitdirectory multiple aria-label="Choose before folder" aria-describedby="folder-guidance">
+              Choose folder
+            </label>
+            <button class="source-action" type="button" data-manifest="before" aria-label="Download before manifest" hidden>Download manifest</button>
+          </div>
+          <div class="source-progress" id="before-progress" hidden>
+            <progress value="0" max="1" aria-label="Before folder files hashed"></progress>
+            <span aria-hidden="true"></span>
+          </div>
+          <p class="source-error" id="before-error" role="alert" hidden></p>
         </div>
         <div class="source-card">
           <label class="file-pick" for="after-file">
             <input id="after-file" class="visually-hidden file-input" type="file" accept=".json,application/json" aria-describedby="after-name">
             <span class="file-number" aria-hidden="true">B</span>
-            <span class="file-content"><strong>After manifest</strong><span id="after-name" class="file-name">Choose a FileLedger JSON</span></span>
+            <span class="file-content"><strong>After</strong><span id="after-name" class="file-name" aria-live="polite">Choose a FileLedger JSON</span></span>
             <span class="file-plus" aria-hidden="true">+</span>
           </label>
-          <button class="source-clear" type="button" data-clear="after" aria-label="Clear after manifest" hidden>Clear</button>
+          <button class="source-clear" type="button" data-clear="after" aria-label="Clear after input" hidden>Clear</button>
+          <div class="source-options" id="after-folder-options">
+            <label class="source-action folder-pick" for="after-folder">
+              <input id="after-folder" class="visually-hidden folder-input" type="file" webkitdirectory multiple aria-label="Choose after folder" aria-describedby="folder-guidance">
+              Choose folder
+            </label>
+            <button class="source-action" type="button" data-manifest="after" aria-label="Download after manifest" hidden>Download manifest</button>
+          </div>
+          <div class="source-progress" id="after-progress" hidden>
+            <progress value="0" max="1" aria-label="After folder files hashed"></progress>
+            <span aria-hidden="true"></span>
+          </div>
+          <p class="source-error" id="after-error" role="alert" hidden></p>
         </div>
         <div class="source-card">
           <label class="file-pick" for="receipt-file">
@@ -72,13 +96,16 @@
         </div>
       </div>
       <div class="form-foot">
-        <p class="privacy"><span class="privacy-mark" aria-hidden="true"></span>Selected files stay in your browser.</p>
+        <div class="input-help">
+          <p class="privacy"><span class="privacy-mark" aria-hidden="true"></span>Selected files stay in your browser.</p>
+          <p class="folder-guidance" id="folder-guidance"></p>
+        </div>
         <div id="prefix-control" class="prefix-control" hidden>
           <label for="receipt-prefix">Output prefix</label>
           <input id="receipt-prefix" name="prefix" type="text" placeholder="e.g. delivery" spellcheck="false" autocomplete="off" aria-describedby="prefix-help">
           <span class="visually-hidden" id="prefix-help">Leave blank to match receipt output paths from the receipt root. Enter a relative folder when the after manifest starts at that folder.</span>
         </div>
-        <button class="action action-compare" id="compare-button" type="submit" disabled>Compare manifests <span aria-hidden="true">→</span></button>
+        <button class="action action-compare" id="compare-button" type="submit" disabled>Compare deliveries <span aria-hidden="true">→</span></button>
       </div>
     </form>
 
@@ -90,7 +117,7 @@
       <div class="empty-symbol" aria-hidden="true"><i></i><i></i><i></i></div>
       <div>
         <h2 id="empty-title">The file changes will appear here</h2>
-        <p>Choose two manifests or load the bundled example.</p>
+        <p>Choose folders or manifests, or load the bundled example.</p>
       </div>
     </section>
 

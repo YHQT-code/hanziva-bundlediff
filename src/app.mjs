@@ -1,4 +1,5 @@
 import { compareManifests, compareReceipt, parseManifest, parseReceipt } from './compare.mjs';
+import { folderLimits, manifestFromFolder, serializeManifest } from './folder.mjs';
 import { renderReport } from './report.mjs';
 
 const get = (id) => document.getElementById(id);
@@ -14,10 +15,11 @@ const downloadReport = get('download-report');
 const loadSize = 40;
 
 const slots = {
-  before: { label: 'Before manifest', prompt: 'Choose a FileLedger JSON', input: get('before-file') },
-  after: { label: 'After manifest', prompt: 'Choose a FileLedger JSON', input: get('after-file') },
+  before: { label: 'Before manifest', prompt: 'Choose a FileLedger JSON', input: get('before-file'), folderInput: get('before-folder') },
+  after: { label: 'After manifest', prompt: 'Choose a FileLedger JSON', input: get('after-file'), folderInput: get('after-folder') },
   receipt: { label: 'Run receipt', prompt: 'Choose a RunReceipt JSON', input: get('receipt-file') },
 };
+const canChooseFolder = 'webkitdirectory' in slots.before.folderInput && Boolean(globalThis.crypto?.subtle);
 const manifestStatuses = ['added', 'removed', 'modified', 'unchanged'];
 const receiptStatuses = ['matched', 'mismatched', 'missing', 'unrecorded'];
 const names = { added: 'Added', removed: 'Removed', modified: 'Modified', unchanged: 'Unchanged',
@@ -46,17 +48,26 @@ function setMessage(id, message = '') {
 }
 
 function renderControls() {
+  const hashing = Object.values(slots).some((slot) => slot.selected?.controller);
   exampleButton.disabled = busy;
-  compareButton.disabled = busy || !slots.before.selected || !slots.after.selected;
+  compareButton.disabled = busy || hashing || !slots.before.selected || !slots.after.selected;
   reportEvidence.disabled = downloadReport.disabled = busy || !diff;
   get('prefix-control').hidden = !slots.receipt.selected;
   for (const [key, slot] of Object.entries(slots)) {
+    const { selected } = slot;
     const label = get(`${key}-name`);
-    label.textContent = slot.selected?.name ?? slot.prompt;
-    label.title = slot.selected?.name ?? '';
+    const fileCount = selected?.manifest?.files.length;
+    const caption = fileCount === undefined ? selected?.name : `${selected.name} · ${formatNumber(fileCount)} ${fileCount === 1 ? 'file' : 'files'}`;
+    label.textContent = caption ?? slot.prompt;
+    label.title = caption ?? '';
     const card = slot.input.closest('.source-card');
-    card.classList.toggle('has-file', Boolean(slot.selected));
-    card.querySelector('button').hidden = !slot.selected;
+    card.classList.toggle('has-file', Boolean(selected));
+    card.querySelector('[data-clear]').hidden = !selected;
+    if (slot.folderInput) {
+      get(`${key}-progress`).hidden = !selected?.controller;
+      card.querySelector('[data-manifest]').hidden = !selected?.manifest;
+      setMessage(`${key}-error`, slot.folderError);
+    }
   }
 }
 
@@ -69,7 +80,7 @@ function clearResults() {
   get('empty-result').hidden = false;
   get('empty-result').querySelector('p').textContent = slots.before.selected && slots.after.selected
     ? 'Run the comparison to review these files.'
-    : 'Choose two manifests or load the bundled example.';
+    : 'Choose folders or manifests, or load the bundled example.';
 }
 
 function inputsChanged() {
@@ -78,6 +89,46 @@ function inputsChanged() {
   setMessage('app-error');
   setMessage('app-notice');
   clearResults();
+  renderControls();
+}
+
+function selectSource(slot, selected) {
+  slot.selected?.controller?.abort();
+  slot.selected = selected;
+  slot.folderError = '';
+  slot.input.value = '';
+  if (slot.folderInput) slot.folderInput.value = '';
+}
+
+async function chooseFolder(key, slot) {
+  const files = Array.from(slot.folderInput.files);
+  if (!files.length) return;
+
+  const controller = new AbortController();
+  const source = { kind: 'folder', name: `${files[0].webkitRelativePath.split('/')[0]}/`, controller };
+  const progress = get(`${key}-progress`);
+  const bar = progress.querySelector('progress');
+  const count = progress.querySelector('span');
+  function showProgress({ completed, total }) {
+    if (slot.selected !== source) return;
+    bar.max = total;
+    bar.value = completed;
+    count.textContent = `${formatNumber(completed)} / ${formatNumber(total)} hashed`;
+  }
+
+  selectSource(slot, source);
+  showProgress({ completed: 0, total: files.length });
+  inputsChanged();
+  try {
+    const manifest = await manifestFromFolder(files, { signal: controller.signal, onProgress: showProgress });
+    if (slot.selected !== source) return;
+    source.controller = undefined;
+    source.manifest = manifest;
+  } catch (error) {
+    if (slot.selected !== source) return;
+    selectSource(slot);
+    slot.folderError = error.message;
+  }
   renderControls();
 }
 
@@ -187,7 +238,7 @@ function renderReceipt() {
 async function readSelected(key, parser) {
   const { selected, label } = slots[key];
   try {
-    return parser(await selected.read());
+    return selected.manifest ?? parser(await selected.read());
   } catch (error) {
     throw new Error(`${label} could not be read. ${error.message}`);
   }
@@ -250,16 +301,12 @@ async function loadExample() {
     const pairs = await Promise.all(Object.keys(slots).map(async (key) => {
       const name = `${key}.json`;
       const response = await fetch(new URL(`../examples/${name}`, import.meta.url));
-      if (!response.ok) throw new Error('The example files are unavailable. Choose two local manifests to continue.');
+      if (!response.ok) throw new Error('The example files are unavailable.');
       const content = await response.text();
       return [key, { name, read: () => content }];
     }));
     if (request !== generation) return;
-    for (const [key, file] of pairs) {
-      const slot = slots[key];
-      slot.input.value = '';
-      slot.selected = file;
-    }
+    for (const [key, file] of pairs) selectSource(slots[key], file);
     prefix.value = 'delivery';
     renderControls();
     await compare(request);
@@ -267,7 +314,7 @@ async function loadExample() {
     if (request === generation) {
       busy = false;
       renderControls();
-      setMessage('app-error', 'The example files are unavailable. Choose two local manifests to continue.');
+      setMessage('app-error', 'The example files are unavailable. Choose local folders or manifests to continue.');
     }
   }
 }
@@ -277,16 +324,18 @@ form.addEventListener('submit', (event) => {
   if (!compareButton.disabled) void compare(startRequest());
 });
 exampleButton.addEventListener('click', () => void loadExample());
-downloadReport.addEventListener('click', () => {
-  const content = renderReport(diff, receiptResults, reportEvidence.checked);
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+function downloadFile(content, type, filename) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = node('a');
   link.href = url;
-  link.download = 'bundlediff-report.md';
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+downloadReport.addEventListener('click', () => {
+  downloadFile(renderReport(diff, receiptResults, reportEvidence.checked), 'text/markdown;charset=utf-8', 'bundlediff-report.md');
 });
 shareExample.addEventListener('click', async (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -307,17 +356,32 @@ for (const [key, slot] of Object.entries(slots)) {
   slot.input.setAttribute('aria-label', slot.label);
   slot.input.addEventListener('change', () => {
     const file = slot.input.files[0];
-    slot.selected = file ? { name: file.name, read: () => file.text() } : undefined;
+    if (!file) return;
+    selectSource(slot, { name: file.name, read: () => file.text() });
     inputsChanged();
   });
   document.querySelector(`[data-clear="${key}"]`).addEventListener('click', () => {
-    slot.input.value = '';
-    slot.selected = undefined;
+    const previousInput = slot.selected?.kind === 'folder' ? slot.folderInput : slot.input;
+    selectSource(slot);
     if (key === 'receipt') prefix.value = '';
     inputsChanged();
-    slot.input.focus();
+    previousInput.focus();
   });
+  if (slot.folderInput) {
+    get(`${key}-folder-options`).hidden = !canChooseFolder;
+    slot.folderInput.disabled = !canChooseFolder;
+    slot.folderInput.addEventListener('change', () => void chooseFolder(key, slot));
+    document.querySelector(`[data-manifest="${key}"]`).addEventListener('click', () => {
+      if (slot.selected?.manifest) {
+        downloadFile(serializeManifest(slot.selected.manifest), 'application/json;charset=utf-8', `bundlediff-${key}.json`);
+      }
+    });
+  }
 }
 
+const formatMiB = (bytes) => formatNumber(bytes / (1024 * 1024));
+get('folder-guidance').textContent = canChooseFolder
+  ? `Each folder allows ${formatNumber(folderLimits.maxFiles)} files, ${formatMiB(folderLimits.maxFileBytes)} MiB per file and ${formatMiB(folderLimits.maxTotalBytes)} MiB total.`
+  : 'Folder comparison needs HTTPS or localhost and a browser with folder selection. You can still compare JSON manifests.';
 renderControls();
 if (new URLSearchParams(location.search).get('example') === '1') void loadExample();

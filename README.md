@@ -1,8 +1,8 @@
 # HANZIVA BundleDiff
 
-Two deliveries can show the same file names and byte sizes and still have different contents. BundleDiff compares two SHA-256 manifests in your browser and shows which files were added, removed, or changed. It can also check whether the outputs in a RunReceipt agree with the newer manifest.
+Two deliveries can show the same file names and byte sizes and still have different contents. BundleDiff compares local folders or SHA-256 manifests in your browser and shows which files were added, removed, or changed. It can also check a RunReceipt against the newer delivery.
 
-在浏览器里对比两份交付清单，找出新增、缺失、大小不变但内容被改过的文件。也可以核对命令回执记录的产物是否与新清单一致。
+在浏览器里对比本地文件夹或两份交付清单，找出新增、缺失、大小不变但内容被改过的文件。也可以核对命令回执记录的产物是否与新交付一致。
 
 [Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1)
 
@@ -14,12 +14,14 @@ Serve the project directory with `python3 -m http.server 8000 --bind 127.0.0.1`,
 
 ## Compare a delivery
 
-1. Build the older and newer manifests with FileLedger. Keep named manifests outside the scanned directories. [FileLedger](https://github.com/YHQT-code/hanziva-fileledger)
-2. Open BundleDiff, select both manifests, and compare them.
+1. For each side, choose a folder in the browser or select an existing FileLedger JSON manifest. You can mix the two input types. [FileLedger](https://github.com/YHQT-code/hanziva-fileledger)
+2. Select **Compare deliveries** after both inputs are ready. Use **Download manifest** on either folder to save its hashes as FileLedger JSON. Save it outside the folder it describes so the manifest itself does not change the delivery.
 3. Optionally select a RunReceipt JSON file. Set the output prefix when its paths start from a parent directory. For example, the prefix `delivery` maps `delivery/report.csv` to `report.csv` in the manifest. [RunReceipt](https://github.com/YHQT-code/hanziva-runreceipt)
 4. Download a Markdown report with the comparison totals and the receipt state and totals when present. Select **Include paths and SHA-256 hashes** to add evidence for each file and receipt output in scope.
 
-Selected files are processed in the browser. The shareable example link contains only the built-in sample selector. The comparison uses the paths, sizes and digests recorded in the supplied documents. Use FileLedger to hash actual delivery files and RunReceipt to recheck the recorded output files on disk.
+Folder hashes are calculated locally from the files the browser exposes. Paths are relative to the selected folder. Empty directories do not appear in file manifests. Each folder allows 1,000 files, 32 MiB per file and 256 MiB total. Folder selection needs HTTPS or localhost and a browser that provides directory picking and Web Crypto. If folder selection is unavailable or the folder exceeds these limits, build the manifests with FileLedger and import the JSON.
+
+You can verify a downloaded folder manifest against a delivery with `fileledger check ./received-delivery ./bundlediff-after.json`. That check can also detect symlinks and special files. Use RunReceipt to recheck recorded outputs on disk. BundleDiff processes all selected files in the browser. The shareable example link loads only the built-in sample.
 
 ## Develop
 

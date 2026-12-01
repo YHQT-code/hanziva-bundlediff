@@ -2,6 +2,7 @@ const MANIFEST_FORMAT = 'hanziva-fileledger/v1';
 const SHA256 = /^[0-9a-f]{64}$/;
 const RESERVED_NAME = /^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])$/u;
 const UNSAFE_CHAR = /[<>:"\\|?*\p{Cc}\p{Cs}]/u;
+const CHEROKEE = /[\u13a0-\u13f5\u13f8-\u13fd\uab70-\uabbf]/u;
 const RECEIPT_PROBLEMS = new Map([
   ['running', ['pending']],
   ['succeeded', []],
@@ -59,13 +60,26 @@ function canonicalPath(path, label) {
   return normalized;
 }
 
+function foldName(name) {
+  // FileLedger uses Python's casefold(). Fold each character separately to
+  // avoid context-sensitive lowercase mappings, using the runtime's Unicode tables.
+  let folded = '';
+  for (const character of name) {
+    if (character === 'ı') folded += character;
+    else if (character === 'ẞ') folded += 'ss';
+    else {
+      const uppercase = character.toUpperCase();
+      folded += CHEROKEE.test(character) ? uppercase : uppercase.toLowerCase();
+    }
+  }
+  return folded;
+}
+
 function registerPath(paths, path, label, exactDirectories) {
   let parent = '';
   const parts = path.split('/');
   for (const [index, part] of parts.entries()) {
-    // Keep comparisons case-sensitive, with a separate guard for obvious aliases.
-    const foldedPart = part.toLowerCase().replaceAll('ß', 'ss').replaceAll('ς', 'σ');
-    const key = parent + foldedPart;
+    const key = parent + foldName(part);
     const isFile = index === parts.length - 1;
     const previous = paths.get(key);
     if (previous && (previous.isFile || isFile || (exactDirectories && previous.part !== part))) {
