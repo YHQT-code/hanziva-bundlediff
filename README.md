@@ -4,13 +4,17 @@ Two deliveries can show the same file names and byte sizes and still have differ
 
 在浏览器里对比本地文件夹或两份交付清单，找出新增、缺失、大小不变但内容被改过的文件。也可以核对命令回执记录的产物是否与新交付一致。
 
-[Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1) · [Reproduce a same-size file edit](https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html)
+[Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1) · [Reproduce a same-size file edit](https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html) · [Verify a download](https://yhqt-code.github.io/hanziva-bundlediff/verify/)
 
 ![Sample delivery showing file changes and recorded output checks](https://yhqt-code.github.io/hanziva-bundlediff/assets/preview.jpg)
 
 ## Try the sample
 
 Serve the project directory with `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/?example=1`. Look for an edited file with the same size and a different hash. Check the RunReceipt results against the newer manifest.
+
+## Verify a downloaded file
+
+Select the ZIP, wheel, or other file in your browser and paste the publisher’s SHA-256 hash or SHA256SUMS text. The browser calculates the hash from the file’s bytes. [Open the download verifier](https://yhqt-code.github.io/hanziva-bundlediff/verify/)
 
 ## Compare a delivery
 

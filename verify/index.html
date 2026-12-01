@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Verify a download with SHA-256 | BundleDiff</title>
+  <meta name="description" content="Check a downloaded file against a SHA-256 hash or SHA256SUMS without uploading it. Try a published sample or use macOS, Linux or PowerShell.">
+  <link rel="canonical" href="https://yhqt-code.github.io/hanziva-bundlediff/verify/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Verify a download with SHA-256 · BundleDiff">
+  <meta property="og:description" content="Compare a local file with a published SHA-256 checksum in your browser.">
+  <meta property="og:url" content="https://yhqt-code.github.io/hanziva-bundlediff/verify/">
+  <meta name="theme-color" content="#f6f4ee">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./verify.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to checksum verification</a>
+  <header class="site-header">
+    <div class="page-width header-content">
+      <a href="../" class="wordmark" aria-label="BundleDiff home">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>BundleDiff</span>
+      </a>
+      <a href="../" class="verify-nav">Compare deliveries</a>
+    </div>
+  </header>
+
+  <main class="page-width verify-page" id="main">
+    <header class="intro">
+      <div>
+        <h1>Verify a download with SHA-256</h1>
+        <p>Compare a file on your device with the checksum published for that download. Your browser calculates the hash locally.</p>
+      </div>
+    </header>
+
+    <div class="verify-layout">
+      <div class="verify-workspace">
+        <form id="verify-form" class="verify-card" aria-labelledby="verify-form-title" novalidate>
+          <h2 id="verify-form-title">Check a file</h2>
+
+          <div class="verify-field">
+            <label for="download-file">Downloaded file</label>
+            <input id="download-file" type="file" aria-describedby="download-guidance" required>
+            <p class="verify-help" id="download-guidance">Choose one file up to 32 MiB. For larger files, use a terminal command below.</p>
+          </div>
+
+          <div class="verify-field">
+            <label for="expected-checksum">Published SHA-256</label>
+            <textarea id="expected-checksum" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-describedby="checksum-guidance" required></textarea>
+            <p class="verify-help" id="checksum-guidance">Paste a 64-character SHA-256 hash or a checksum list from GNU, shasum or BSD. With a list, keep the published filename.</p>
+          </div>
+
+          <button class="action action-primary" id="verify-button" type="submit">Verify checksum</button>
+          <p class="verify-status" id="verify-status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+          <noscript><p>Enable JavaScript to check the file in your browser, or use one of the terminal commands below.</p></noscript>
+        </form>
+
+        <section class="verify-card verify-result" id="verify-result" aria-labelledby="verify-heading" hidden>
+          <h2 id="verify-heading">Checksum result</h2>
+          <p id="verified-name" class="verify-name"></p>
+          <dl class="verify-hashes">
+            <div><dt>Calculated SHA-256</dt><dd><code id="actual-digest"></code></dd></div>
+            <div><dt>Published SHA-256</dt><dd><code id="expected-digest"></code></dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <aside class="verify-card verify-sample" aria-labelledby="verify-sample-title">
+        <h2 id="verify-sample-title">Try a published release</h2>
+        <p>Download the BundleDiff Go 0.1.0 ZIP for Windows x64 and select <code>bundlediff_windows_amd64.zip</code> in the checker. You can verify the ZIP on any operating system.</p>
+        <div class="verify-sample-links">
+          <a class="quiet-link" href="https://github.com/YHQT-code/hanziva-bundlediff/releases/download/go%2Fv0.1.0/bundlediff_windows_amd64.zip">Download sample ZIP</a>
+          <a class="quiet-link" href="https://github.com/YHQT-code/hanziva-bundlediff/releases/download/go%2Fv0.1.0/SHA256SUMS">Get SHA256SUMS</a>
+        </div>
+        <button class="action verify-secondary" id="fill-sample" type="button">Use sample checksum</button>
+        <dl class="verify-hashes verify-sample-hash">
+          <div><dt>Expected SHA-256</dt><dd><code>d1bb27550675f2543343ce0dac001de31f0b4e2fb845d17894d80f438aa4c9c0</code></dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <section class="verify-terminal" aria-labelledby="verify-terminal-title">
+      <h2 id="verify-terminal-title">Check from a terminal</h2>
+      <p>Run the command for your system in the folder containing the downloaded ZIP. Compare its hash with the published value above.</p>
+      <div class="verify-commands">
+        <div>
+          <h3>macOS</h3>
+          <pre tabindex="0" aria-label="macOS command"><code>shasum -a 256 './bundlediff_windows_amd64.zip'</code></pre>
+        </div>
+        <div>
+          <h3>Linux</h3>
+          <pre tabindex="0" aria-label="Linux command"><code>sha256sum './bundlediff_windows_amd64.zip'</code></pre>
+        </div>
+        <div>
+          <h3>Windows PowerShell</h3>
+          <pre tabindex="0" aria-label="PowerShell command"><code>(Get-FileHash -Algorithm SHA256 -LiteralPath './bundlediff_windows_amd64.zip').Hash</code></pre>
+        </div>
+      </div>
+      <p>Use a checksum from a publisher you trust. A match confirms the file has the expected bytes. A verified digital signature can also authenticate the publisher.</p>
+    </section>
+  </main>
+</body>
+</html>

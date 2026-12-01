@@ -89,6 +89,7 @@ node bundlediff-cli/cli/compare.mjs ./before.json ./after.json</code></pre>
 
       <section class="guide-section" aria-labelledby="inputs-title">
         <h2 id="inputs-title">Choose folders or recorded manifests</h2>
+        <p>If you have a download and its published checksum, use the <a href="../verify/">SHA-256 download verifier</a>.</p>
         <p>Choose folders to calculate SHA-256 from selected files. BundleDiff hashes them in your browser. You can download either folder’s manifest and keep it outside the directory it describes.</p>
         <p>When you select two JSON manifests, BundleDiff compares the paths, sizes and hashes recorded in those files. If folder selection is unavailable in your browser, build fresh manifests with FileLedger, then select their JSON files under <strong>Before</strong> and <strong>After</strong>.</p>
       </section>
