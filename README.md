@@ -55,6 +55,10 @@ Add the action after checking out the repository and preparing your two manifest
 
 The action uses the Node 24 Actions runtime. It exposes `changed`, `added`, `removed`, `modified` and `unchanged` after a valid comparison. It always fails on invalid input. Leave `fail-on-change` unset to review counts without making differences fail the step.
 
+## Compare manifests from an MCP client
+
+Send the earlier and later FileLedger manifests as JSON text to `bundlediff_compare`. The default result gives counts of added, removed, modified and unchanged files. Set `includePaths` to `true` to include a limited set of paths, sizes and SHA-256 hashes. [Set up HANZIVA Checks MCP](https://github.com/YHQT-code/hanziva-checks-mcp)
+
 ## Develop
 
 Run `node --test tests/*.test.mjs` using Node.js 24. The browser app uses standards-based HTML, CSS and JavaScript without a build step.
