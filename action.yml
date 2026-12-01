@@ -1,0 +1,31 @@
+name: BundleDiff manifest comparison
+description: Compare two FileLedger manifests and optionally fail when files differ.
+author: HANZIVA Labs
+inputs:
+  before:
+    description: Exact workspace-relative path to the earlier FileLedger manifest.
+    required: true
+  after:
+    description: Exact workspace-relative path to the later FileLedger manifest.
+    required: true
+  fail-on-change:
+    description: Set to true to fail if a file was added, removed, or modified.
+    required: false
+    default: 'false'
+outputs:
+  changed:
+    description: Whether any file was added, removed, or modified.
+  added:
+    description: Number of added files.
+  removed:
+    description: Number of removed files.
+  modified:
+    description: Number of modified files.
+  unchanged:
+    description: Number of unchanged files.
+runs:
+  using: node24
+  main: action/index.mjs
+branding:
+  icon: file-text
+  color: blue

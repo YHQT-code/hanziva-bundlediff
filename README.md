@@ -23,6 +23,32 @@ Folder hashes are calculated locally from the files the browser exposes. Paths a
 
 You can verify a downloaded folder manifest against a delivery with `fileledger check ./received-delivery ./bundlediff-after.json`. That check can also detect symlinks and special files. Use RunReceipt to recheck recorded outputs on disk. BundleDiff processes all selected files in the browser. The shareable example link loads only the built-in sample.
 
+## Compare manifests from a terminal
+
+From a source checkout, compare two FileLedger JSON files with Node.js 24.
+
+```sh
+node cli/compare.mjs before.json after.json
+node cli/compare.mjs --format markdown before.json after.json
+```
+
+JSON includes path records and counts. Markdown includes counts only. Exit status is `0` for matches, `1` for changes and `2` for invalid input. Each input is limited to 8 MiB.
+
+## Check manifests in GitHub Actions
+
+Add the action after checking out the repository and preparing your two manifests.
+
+```yaml
+- uses: YHQT-code/hanziva-bundlediff@action-v0.1.0
+  id: bundle-diff
+  with:
+    before: evidence/before.json
+    after: evidence/after.json
+    fail-on-change: 'true'
+```
+
+The action uses the Node 24 Actions runtime. It exposes `changed`, `added`, `removed`, `modified` and `unchanged` after a valid comparison. It always fails on invalid input. Leave `fail-on-change` unset to review counts without making differences fail the step.
+
 ## Develop
 
 Run `node --test tests/*.test.mjs` using Node.js 24. The browser app uses standards-based HTML, CSS and JavaScript without a build step.
