@@ -1,0 +1,41 @@
+name: Reproduce a BundleDiff bug
+description: Report a folder, manifest, receipt, CLI, or Action issue with repeatable inputs.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Start with the [built-in example](https://yhqt-code.github.io/hanziva-bundlediff/?example=1) or two toy files. Keep real deliveries, private manifests, receipts, and absolute paths out of the report.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the BundleDiff release or commit if known, the surface used, and its browser or Node.js version and OS.
+      placeholder: Live browser app, Chrome 138, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Say whether each side used a folder or manifest, whether a receipt or output prefix was set, and what you clicked or ran. Name the built-in sample if used.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the discrepancy, visible error text, or CLI exit code. Use synthetic paths in any output you paste.
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Optional synthetic inputs
+      description: Paste a tiny pair of invented manifests, a toy receipt, or commands that create toy folders. Leave out production filenames and hashes.

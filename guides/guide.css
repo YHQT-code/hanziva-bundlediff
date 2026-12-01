@@ -1,0 +1,55 @@
+.guide article { max-width: 960px; margin-inline: auto; }
+.guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .75fr);
+  align-items: end;
+  gap: clamp(1.25rem, 4vw, 3rem);
+  padding-block: clamp(2.2rem, 6vw, 4.2rem) 2.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.guide h1 {
+  margin: 0 0 .9rem;
+  color: #16332f;
+  font-size: clamp(2.05rem, 5.6vw, 3.45rem);
+  line-height: 1.06;
+  letter-spacing: -.052em;
+}
+.guide h2 { margin: 0 0 .85rem; color: var(--accent); font-size: clamp(1.35rem, 2.6vw, 1.8rem); letter-spacing: -.025em; }
+.guide p, .guide li { max-width: 72ch; line-height: 1.6; }
+.guide p { margin: 0 0 .9rem; }
+.guide code, .guide pre { font-family: var(--mono); }
+.guide-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: 1.2rem; }
+.guide-actions .action { text-decoration: none; }
+.byte-comparison {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.byte-comparison figcaption { padding-bottom: .65rem; border-bottom: 1px solid var(--line); font-weight: 700; }
+.byte-comparison dl { margin: 0; }
+.byte-comparison dl div { padding-block: .65rem; border-bottom: 1px solid var(--line); }
+.byte-comparison dt { display: flex; justify-content: space-between; gap: .45rem; color: var(--muted); font-size: .8rem; }
+.byte-comparison dt span { flex: none; }
+.byte-comparison dd { margin: .3rem 0 0; color: var(--accent); font-size: 1.03rem; }
+.byte-comparison p { margin: .65rem 0 0; color: var(--muted); font-size: .78rem; }
+.guide-section { padding-block: 2rem; border-bottom: 1px solid var(--line); }
+.guide-section ol { margin: 0 0 1rem; padding-inline-start: 1.35rem; }
+.guide-section li + li { margin-top: .35rem; }
+.guide-results { width: min(100%, 34rem); margin-block: 1rem; border-collapse: collapse; text-align: start; line-height: 1.4; }
+.guide-results caption { padding-bottom: .5rem; font-size: .86rem; font-weight: 700; text-align: start; }
+.guide-results th, .guide-results td { padding: .47rem .55rem; border-bottom: 1px solid var(--line); text-align: start; }
+.guide-results thead { color: var(--accent); background: #e7ebe1; }
+.guide-results tbody th { font-weight: 530; }
+.guide-hashes { display: grid; gap: .75rem; margin: 1rem 0 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 7px; background: var(--card); }
+.guide-hashes dt { font-size: .8rem; font-weight: 690; }
+.guide-hashes dd { margin: .3rem 0 0; color: var(--accent); font-size: .82rem; overflow-wrap: anywhere; }
+.guide pre { max-width: 100%; overflow-x: auto; padding: 1rem; border-radius: 7px; color: #eff4ed; background: #17332f; font-size: .84rem; line-height: 1.55; }
+.guide pre:focus-visible { outline: 3px solid #166cbb; outline-offset: 3px; }
+.guide-section a { color: var(--accent); text-underline-offset: .18em; }
+
+@media (max-width: 660px) {
+  .guide-hero { grid-template-columns: 1fr; }
+  .guide-section { padding-block: 1.5rem; }
+}

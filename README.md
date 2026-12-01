@@ -4,7 +4,7 @@ Two deliveries can show the same file names and byte sizes and still have differ
 
 在浏览器里对比本地文件夹或两份交付清单，找出新增、缺失、大小不变但内容被改过的文件。也可以核对命令回执记录的产物是否与新交付一致。
 
-[Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1)
+[Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1) · [Reproduce a same-size file edit](https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html)
 
 ![Sample delivery showing file changes and recorded output checks](assets/preview.jpg)
 
@@ -52,5 +52,7 @@ The action uses the Node 24 Actions runtime. It exposes `changed`, `added`, `rem
 ## Develop
 
 Run `node --test tests/*.test.mjs` using Node.js 24. The browser app uses standards-based HTML, CSS and JavaScript without a build step.
+
+[Try a cross-browser reproduction](https://yhqt-code.github.io/hanziva-labs/contribute/#bundlediff) · [Report a reproducible problem](https://github.com/YHQT-code/hanziva-bundlediff/issues/new?template=repro.yml)
 
 MIT licensed. See [LICENSE](LICENSE).

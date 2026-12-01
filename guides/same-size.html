@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find changed files with the same size | BundleDiff</title>
+  <meta name="description" content="Detect a file that changed without changing size. Download two sample folders, compare their SHA-256 hashes in your browser, and reproduce the result with FileLedger and Node.js.">
+  <link rel="canonical" href="https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Find changed files with the same size · BundleDiff">
+  <meta property="og:description" content="Two 10-byte reports, one changed result. Reproduce the comparison with these downloadable sample folders.">
+  <meta property="og:url" content="https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html">
+  <meta property="og:image" content="https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The guide shows two 10-byte copies of report.txt with different contents.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f4ee">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the guide</a>
+  <header class="site-header">
+    <div class="page-width header-content">
+      <a href="../" class="wordmark">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>BundleDiff</span>
+      </a>
+      <a class="maker" href="https://github.com/YHQT-code/hanziva-bundlediff">Source on GitHub</a>
+    </div>
+  </header>
+
+  <main class="page-width guide" id="main">
+    <article aria-labelledby="guide-title">
+      <div class="guide-hero">
+        <div>
+          <h1 id="guide-title">Find a file that changed without changing size</h1>
+          <p>Both copies of <code>report.txt</code> are 10 bytes. Comparing their SHA-256 hashes catches the edit. Use the sample folders below to see it happen.</p>
+          <nav class="guide-actions" aria-label="Try the guide">
+            <a class="action action-primary" href="./bundlediff-same-size.zip" download>Download sample folders</a>
+            <a class="quiet-link" href="../">Open BundleDiff</a>
+          </nav>
+        </div>
+        <figure class="byte-comparison">
+          <figcaption><code>report.txt</code></figcaption>
+          <dl>
+            <div><dt>Before <span>10 bytes</span></dt><dd><code>status=OK</code></dd></div>
+            <div><dt>After <span>10 bytes</span></dt><dd><code>status=NO</code></dd></div>
+          </dl>
+          <p>Each line ends with a single LF newline.</p>
+        </figure>
+      </div>
+
+      <section class="guide-section" aria-labelledby="browser-title">
+        <h2 id="browser-title">Compare the sample folders</h2>
+        <ol>
+          <li>Extract the ZIP. Inside <code>bundlediff-same-size</code> are separate <code>before</code> and <code>after</code> folders.</li>
+          <li>In BundleDiff, select <strong>Choose folder</strong> under <strong>Before</strong> and pick <code>before</code>. Repeat under <strong>After</strong> with <code>after</code>.</li>
+          <li>Select <strong>Compare deliveries</strong> after hashing finishes. Open the <code>report.txt</code> row to see the two byte counts and hashes.</li>
+        </ol>
+        <p>Expect one added, one removed, one modified and one unchanged file.</p>
+        <table class="guide-results">
+          <caption>Expected changes by path</caption>
+          <thead><tr><th scope="col">Path</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>report.txt</code></th><td>Modified</td></tr>
+            <tr><th scope="row"><code>new-note.txt</code></th><td>Added</td></tr>
+            <tr><th scope="row"><code>old-note.txt</code></th><td>Removed</td></tr>
+            <tr><th scope="row"><code>readme.txt</code></th><td>Unchanged</td></tr>
+          </tbody>
+        </table>
+        <dl class="guide-hashes">
+          <div><dt>Before SHA-256</dt><dd><code>45b0f946735c022a9a5957bc89f4f4024d1e374d580e8f4705d7c274c155721b</code></dd></div>
+          <div><dt>After SHA-256</dt><dd><code>26edf4abc0b828ee83e45a1043eede23e256a2d1517c0a86641b6844c39bd043</code></dd></div>
+        </dl>
+      </section>
+
+      <section class="guide-section" aria-labelledby="terminal-title">
+        <h2 id="terminal-title">Reproduce the result from a terminal</h2>
+        <p>On macOS or Linux, run the following from the directory where you extracted the sample. You need Git, Node.js 24 and FileLedger. <a href="https://github.com/YHQT-code/hanziva-fileledger#install">Install FileLedger</a>.</p>
+        <pre tabindex="0" aria-label="Terminal commands"><code>cd bundlediff-same-size
+fileledger build ./before -o ./before.json
+fileledger build ./after -o ./after.json
+git clone --depth 1 --branch action-v0.1.1 https://github.com/YHQT-code/hanziva-bundlediff.git bundlediff-cli
+node bundlediff-cli/cli/compare.mjs ./before.json ./after.json</code></pre>
+        <p>The final command prints JSON and exits with status <code>1</code> because differences were found. The <code>counts</code> object contains <code>added: 1</code>, <code>removed: 1</code>, <code>modified: 1</code> and <code>unchanged: 1</code>.</p>
+      </section>
+
+      <section class="guide-section" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Choose folders or recorded manifests</h2>
+        <p>Choose folders to calculate SHA-256 from selected files. BundleDiff hashes them in your browser. You can download either folder’s manifest and keep it outside the directory it describes.</p>
+        <p>When you select two JSON manifests, BundleDiff compares the paths, sizes and hashes recorded in those files. If folder selection is unavailable in your browser, build fresh manifests with FileLedger, then select their JSON files under <strong>Before</strong> and <strong>After</strong>.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
