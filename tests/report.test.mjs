@@ -11,19 +11,20 @@ test('reports keep evidence opt-in and display filenames as text', () => {
   const current = { path, size: 5, sha256: 'b'.repeat(64) };
   const output = { ...current, path: outputPath };
   const diff = compareManifests({ files: [previous] }, { files: [current] });
-  const check = { state: 'succeeded', outputs: [output] };
+  const unavailable = { path: 'private-prefix/unreadable.txt', problem: 'unreadable' };
+  const check = { state: 'failed', outputs: [output, unavailable] };
   const receipt = {
     ...compareReceipt(check, { files: [current] }, 'private-prefix'),
     state: check.state,
     prefixValue: 'private-prefix',
-    outputs: new Map([[outputPath, output]]),
+    outputs: new Map(check.outputs.map((entry) => [entry.path, entry])),
     afterFiles: new Map([[path, current]]),
   };
 
   const summary = renderReport(diff, receipt);
   assert.match(summary, /\| 0 \| 0 \| 1 \| 0 \|/);
-  assert.match(summary, /\*\*succeeded\*\*/);
-  assert.match(summary, /\| 1 \| 0 \| 0 \| 0 \| 0 \|/);
+  assert.match(summary, /\*\*failed\*\*/);
+  assert.match(summary, /\| 1 \| 0 \| 0 \| 1 \| 0 \|/);
   assert.doesNotMatch(summary, /private|example\.invalid|[ab]{64}/);
   assert.doesNotMatch(renderReport(diff), /Receipt/);
 
@@ -44,6 +45,7 @@ test('reports keep evidence opt-in and display filenames as text', () => {
   const htmlDetails = renderHtmlReport(diff, receipt, true);
   assert.match(htmlDetails, /<details>\s*<summary>Modified \(1\)<\/summary>/);
   assert.match(htmlDetails, /<details>\s*<summary>Matched \(1\)<\/summary>/);
+  assert.match(htmlDetails, /<code>"private-prefix\/unreadable\.txt"<\/code><\/th>\s*<td>—<\/td>/);
   assert.match(htmlDetails, /&lt;img src=x&gt;&amp;/);
-  assert.doesNotMatch(htmlDetails, /<(?:img|script|iframe)\b|[\p{Cf}\p{Zl}\p{Zp}]/u);
+  assert.doesNotMatch(htmlDetails, /undefined|<(?:img|script|iframe)\b|[\p{Cf}\p{Zl}\p{Zp}]/u);
 });

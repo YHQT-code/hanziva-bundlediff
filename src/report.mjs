@@ -66,7 +66,7 @@ function htmlCounts(counts) {
 }
 
 function evidenceCell(file) {
-  if (!file) return '—';
+  if (!file || Object.hasOwn(file, 'problem')) return '—';
   return `<code>${escapeHtml(file.sha256)}</code><small>${file.size} bytes</small>`;
 }
 
