@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Build and check folder manifests | FileLedger</title>
+  <meta name="description" content="Create a SHA-256 manifest for a folder or check a received copy for missing, extra, and modified files. Your browser reads the files locally.">
+  <link rel="canonical" href="https://yhqt-code.github.io/hanziva-bundlediff/folders/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Build and check folder manifests · FileLedger">
+  <meta property="og:description" content="Record every selected file with SHA-256 and check a delivered folder against a trusted manifest.">
+  <meta property="og:url" content="https://yhqt-code.github.io/hanziva-bundlediff/folders/">
+  <meta name="theme-color" content="#f6f4ee">
+  <link rel="stylesheet" href="folders.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to folder check</a>
+  <header class="site-header">
+    <div class="frame">
+      <a class="wordmark" href="./" aria-label="FileLedger folder tool">
+        <span aria-hidden="true" class="brand-symbol"><i></i><i></i><i></i></span>
+        <span>FileLedger</span>
+      </a>
+      <nav class="site-nav" aria-label="Project links">
+        <a href="../">Compare two deliveries</a>
+        <a href="https://github.com/YHQT-code/hanziva-fileledger">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="frame" tabindex="-1">
+    <header class="intro">
+      <h1>Build and check folder manifests</h1>
+      <p>Create a SHA-256 record of a delivery folder, or check a received copy against a trusted FileLedger manifest. Selected files stay in your browser.</p>
+      <a class="quiet-link" data-hosted-only href="https://github.com/YHQT-code/hanziva-bundlediff/releases/download/folders-v0.1.0/fileledger-folders.html">Download offline HTML</a>
+    </header>
+
+    <div class="workspace">
+      <div class="workbench">
+        <form class="panel" id="folder-form" aria-labelledby="folder-form-title">
+          <h2 id="folder-form-title">Select a folder</h2>
+          <p class="help" id="reference-help">Add a reference manifest to check the folder.</p>
+          <div class="pickers">
+            <div class="file-field">
+              <label class="file-picker" for="folder-input">
+                <input class="visually-hidden" id="folder-input" type="file" webkitdirectory multiple aria-labelledby="folder-label" aria-describedby="folder-name folder-limits">
+                <strong id="folder-label">Delivery folder</strong>
+                <span class="file-pick-action" aria-hidden="true">Browse</span>
+                <span class="file-name" id="folder-name">Choose a folder</span>
+              </label>
+            </div>
+            <div class="file-field">
+              <label class="file-picker" for="reference-file">
+                <input class="visually-hidden" id="reference-file" type="file" accept=".json,application/json" aria-labelledby="reference-label" aria-describedby="reference-name reference-help">
+                <strong id="reference-label">Reference manifest <span class="optional">(optional)</span></strong>
+                <span class="file-pick-action" aria-hidden="true">Browse</span>
+                <span class="file-name" id="reference-name">Choose a FileLedger JSON</span>
+              </label>
+              <button class="button text remove-reference" id="remove-reference" type="button" hidden>Remove reference</button>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <progress id="folder-progress" max="1" value="0" aria-label="Folder files hashed" hidden></progress>
+          </div>
+          <div class="actions">
+            <button class="button primary" id="folder-submit" type="submit" disabled>Build manifest</button>
+            <button class="button" id="load-sample" type="button">Load sample</button>
+            <button class="button text" type="reset">Clear</button>
+          </div>
+          <p class="status" id="folder-status" role="status" aria-live="polite" aria-atomic="true">Choose a folder or load the sample.</p>
+          <noscript><p class="help">Enable JavaScript to build or check a manifest in this browser.</p></noscript>
+        </form>
+
+        <section class="panel" id="folder-result" aria-labelledby="manifest-title" hidden>
+          <h2 id="manifest-title">Folder manifest</h2>
+          <p class="status"><span id="manifest-count">0</span> files recorded.</p>
+          <div class="actions">
+            <button class="button" id="download-manifest" type="button" disabled>Download manifest</button>
+          </div>
+        </section>
+
+        <section class="panel" id="check-result" aria-labelledby="check-title" hidden>
+          <h2 id="check-title">Delivery check</h2>
+          <dl class="result-counts" aria-label="File counts">
+            <div><dt>Extra</dt><dd id="count-extra">0</dd></div>
+            <div><dt>Missing</dt><dd id="count-missing">0</dd></div>
+            <div><dt>Modified</dt><dd id="count-modified">0</dd></div>
+            <div><dt>Unchanged</dt><dd id="count-unchanged">0</dd></div>
+          </dl>
+          <p class="status" id="changes-summary" role="status" aria-atomic="true"></p>
+          <div class="result-table-wrap">
+            <table class="result-table">
+              <caption class="visually-hidden">Differences from the reference manifest</caption>
+              <thead><tr><th scope="col">Path</th><th scope="col">Status</th></tr></thead>
+              <tbody id="changes-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel guide" aria-labelledby="guide-title">
+        <section>
+          <h2 id="guide-title">Using a manifest</h2>
+          <p>Save the manifest outside the folder it describes. Share it alongside the delivery. To check a copy, use a manifest from a trusted source.</p>
+        </section>
+        <section>
+          <h3>Folder limits</h3>
+          <p id="folder-limits">Up to 1,000 files, 32 MiB per file and 256 MiB total. The manifest covers the files your browser makes available from the selected folder.</p>
+          <p>Use <a href="https://github.com/YHQT-code/hanziva-fileledger">FileLedger in a terminal</a> for larger folders or explicit checks for symbolic links and special files.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

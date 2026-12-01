@@ -27,6 +27,12 @@ Folder hashes are calculated locally from the files the browser exposes. Paths a
 
 You can verify a downloaded folder manifest against a delivery with `fileledger check ./received-delivery ./bundlediff-after.json`. That check can also detect symlinks and special files. Use RunReceipt to recheck recorded outputs on disk. BundleDiff processes all selected files in the browser. The shareable example link loads only the built-in sample.
 
+## Create or check a folder manifest
+
+Select one folder to save its FileLedger SHA-256 manifest. Add a trusted reference manifest to check a received folder for missing, extra or changed files. The browser reads the files exposed by its picker and applies the folder limits above. Use the FileLedger CLI to detect symlinks and special files. [Open the folder manifest tool](https://yhqt-code.github.io/hanziva-bundlediff/folders/)
+
+Build the single-file edition with `node folders/package.mjs ./fileledger-folders.html`. It includes the app and styles for offline use in browsers that expose Web Crypto and folder selection to local HTML. [Download offline HTML and checksum](https://github.com/YHQT-code/hanziva-bundlediff/releases/tag/folders-v0.1.0)
+
 ## Compare manifests from a terminal
 
 Compare two FileLedger JSON files with Node.js 24. npm can run the package from the GitHub release asset.
