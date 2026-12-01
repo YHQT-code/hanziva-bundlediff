@@ -207,6 +207,9 @@ main.page-width { padding-bottom: 56px; }
 .is-added .status-dot, .is-matched .status-dot { background: #527744; }
 .is-removed .status-dot, .is-missing .status-dot { background: #b44734; }
 .is-modified .status-dot, .is-mismatched .status-dot { background: #a96d15; }
+.report-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 12px; margin-block-end: 11px; }
+.report-controls label { display: flex; align-items: center; gap: 6px; min-height: 38px; color: var(--muted); font-size: .78rem; }
+.report-controls input { accent-color: var(--accent); }
 .result-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .result-grid.has-receipt { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .result-card { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }

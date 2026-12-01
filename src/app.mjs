@@ -1,4 +1,5 @@
 import { compareManifests, compareReceipt, parseManifest, parseReceipt } from './compare.mjs';
+import { renderReport } from './report.mjs';
 
 const get = (id) => document.getElementById(id);
 const formatNumber = new Intl.NumberFormat().format;
@@ -8,6 +9,8 @@ const compareButton = get('compare-button');
 const exampleButton = get('load-example');
 const shareExample = get('share-example');
 const results = get('results');
+const reportEvidence = get('report-evidence');
+const downloadReport = get('download-report');
 const loadSize = 40;
 
 const slots = {
@@ -45,6 +48,7 @@ function setMessage(id, message = '') {
 function renderControls() {
   exampleButton.disabled = busy;
   compareButton.disabled = busy || !slots.before.selected || !slots.after.selected;
+  reportEvidence.disabled = downloadReport.disabled = busy || !diff;
   get('prefix-control').hidden = !slots.receipt.selected;
   for (const [key, slot] of Object.entries(slots)) {
     const label = get(`${key}-name`);
@@ -59,6 +63,7 @@ function renderControls() {
 function clearResults() {
   diff = undefined;
   receiptResults = undefined;
+  reportEvidence.checked = false;
   get('comparison-announcement').textContent = '';
   results.hidden = true;
   get('empty-result').hidden = false;
@@ -72,8 +77,8 @@ function inputsChanged() {
   busy = false;
   setMessage('app-error');
   setMessage('app-notice');
-  renderControls();
   clearResults();
+  renderControls();
 }
 
 function statusTag(status, text = names[status]) {
@@ -231,6 +236,7 @@ async function compare(request) {
 
 function startRequest() {
   busy = true;
+  reportEvidence.checked = false;
   get('comparison-announcement').textContent = '';
   setMessage('app-error');
   setMessage('app-notice');
@@ -271,6 +277,17 @@ form.addEventListener('submit', (event) => {
   if (!compareButton.disabled) void compare(startRequest());
 });
 exampleButton.addEventListener('click', () => void loadExample());
+downloadReport.addEventListener('click', () => {
+  const content = renderReport(diff, receiptResults, reportEvidence.checked);
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
+  const link = node('a');
+  link.href = url;
+  link.download = 'bundlediff-report.md';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 shareExample.addEventListener('click', async (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();

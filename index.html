@@ -96,6 +96,10 @@
 
     <section id="results" aria-label="Comparison results" hidden>
       <div class="summary" id="summary" aria-label="Filter file changes"></div>
+      <div class="report-controls">
+        <label><input id="report-evidence" type="checkbox" autocomplete="off"> Include paths and SHA-256 hashes</label>
+        <button class="action action-compare" id="download-report" type="button">Download Markdown report</button>
+      </div>
       <div class="result-grid" id="result-grid">
         <section class="result-card file-results" aria-labelledby="files-title">
           <div class="card-head">

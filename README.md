@@ -17,6 +17,7 @@ Serve the project directory with `python3 -m http.server 8000 --bind 127.0.0.1`,
 1. Build the older and newer manifests with FileLedger. Keep named manifests outside the scanned directories. [FileLedger](https://github.com/YHQT-code/hanziva-fileledger)
 2. Open BundleDiff, select both manifests, and compare them.
 3. Optionally select a RunReceipt JSON file. Set the output prefix when its paths start from a parent directory. For example, the prefix `delivery` maps `delivery/report.csv` to `report.csv` in the manifest. [RunReceipt](https://github.com/YHQT-code/hanziva-runreceipt)
+4. Download a Markdown report with the comparison totals and the receipt state and totals when present. Select **Include paths and SHA-256 hashes** to add evidence for each file and receipt output in scope.
 
 Selected files are processed in the browser. The shareable example link contains only the built-in sample selector. The comparison uses the paths, sizes and digests recorded in the supplied documents. Use FileLedger to hash actual delivery files and RunReceipt to recheck the recorded output files on disk.
 
