@@ -40,6 +40,19 @@ node cli/compare.mjs --format markdown before.json after.json
 
 JSON includes path records and counts. Markdown includes counts only. Exit status is `0` for matches, `1` for changes and `2` for invalid input. Each input is limited to 8 MiB.
 
+## Use BundleDiff in Go
+
+With Go 1.26 or later, install the native command from the public module.
+
+```sh
+go install github.com/yhqt-code/hanziva-bundlediff/go/cmd/bundlediff@v0.1.0
+bundlediff before.json after.json
+```
+
+The command compares the recorded sizes and SHA-256 values from two FileLedger manifests. Output is JSON with four counts. Use `--include-paths` before the filenames to include file paths and individual evidence. Exit status is `0` for a match, `1` for changes, and `2` for input or usage errors.
+
+Import `github.com/yhqt-code/hanziva-bundlediff/go` to parse FileLedger manifests from an `io.Reader` and compare them in a Go application. [Go package documentation](https://pkg.go.dev/github.com/yhqt-code/hanziva-bundlediff/go) · [Native binaries](https://github.com/YHQT-code/hanziva-bundlediff/releases/tag/go%2Fv0.1.0)
+
 ## Check manifests in GitHub Actions
 
 Add the action after checking out the repository and preparing your two manifests.
