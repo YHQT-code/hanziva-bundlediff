@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { MAX_MANIFEST_BYTES } from './compare.mjs';
@@ -65,4 +65,15 @@ test('CLI rejects invalid inputs and usage without emitting a comparison', async
   const help = run('--help');
   assert.equal(help.status, 0);
   assert.match(help.stdout, /Exit codes are 0/);
+});
+
+test('CLI runs when its directory is reached through a symlink', { skip: process.platform === 'win32' }, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'bundlediff-entry-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const alias = join(root, 'alias');
+  await symlink(dirname(entry), alias, 'dir');
+  const result = spawnSync(process.execPath, [join(alias, 'compare.mjs'), before, after], { encoding: 'utf8', timeout: 5_000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.equal(JSON.parse(result.stdout).counts.modified, 1);
 });

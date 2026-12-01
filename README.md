@@ -39,7 +39,7 @@ JSON includes path records and counts. Markdown includes counts only. Exit statu
 Add the action after checking out the repository and preparing your two manifests.
 
 ```yaml
-- uses: YHQT-code/hanziva-bundlediff@action-v0.1.0
+- uses: YHQT-code/hanziva-bundlediff@action-v0.1.1
   id: bundle-diff
   with:
     before: evidence/before.json
