@@ -44,6 +44,16 @@ node cli/compare.mjs --format markdown before.json after.json
 
 JSON includes path records and counts. Markdown includes counts only. Exit status is `0` for matches, `1` for changes and `2` for invalid input. Each input is limited to 8 MiB.
 
+## Install with Homebrew
+
+Install the native command and compare two FileLedger JSON manifests. [Homebrew tap](https://github.com/YHQT-code/homebrew-hanziva)
+
+```sh
+brew install yhqt-code/hanziva/bundlediff
+bundlediff --version
+bundlediff before.json after.json
+```
+
 ## Use BundleDiff in Go
 
 With Go 1.26 or later, install the native command from the public module.
