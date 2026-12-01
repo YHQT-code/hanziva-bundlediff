@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { constants, realpathSync } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +10,7 @@ export const MAX_MANIFEST_BYTES = 8 * 1024 * 1024;
 
 const help = `Compare two FileLedger manifests.
 
-node cli/compare.mjs [--format json|markdown] BEFORE.json AFTER.json
+bundlediff [--format json|markdown] BEFORE.json AFTER.json
 
 JSON is the default and includes file paths and SHA-256 hashes.
 Markdown includes counts only. Each manifest must be at most 8 MiB.

@@ -1,0 +1,25 @@
+{
+  "name": "hanziva-bundlediff",
+  "version": "0.1.0",
+  "description": "Compare two FileLedger SHA-256 manifests and report changed files.",
+  "license": "MIT",
+  "homepage": "https://yhqt-code.github.io/hanziva-bundlediff/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YHQT-code/hanziva-bundlediff.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YHQT-code/hanziva-bundlediff/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "bundlediff": "cli/compare.mjs"
+  },
+  "files": [
+    "cli/compare.mjs",
+    "src/compare.mjs",
+    "src/report.mjs"
+  ]
+}

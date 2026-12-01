@@ -6,7 +6,7 @@ Two deliveries can show the same file names and byte sizes and still have differ
 
 [Open the example in your browser](https://yhqt-code.github.io/hanziva-bundlediff/?example=1) · [Reproduce a same-size file edit](https://yhqt-code.github.io/hanziva-bundlediff/guides/same-size.html)
 
-![Sample delivery showing file changes and recorded output checks](assets/preview.jpg)
+![Sample delivery showing file changes and recorded output checks](https://yhqt-code.github.io/hanziva-bundlediff/assets/preview.jpg)
 
 ## Try the sample
 
@@ -25,7 +25,13 @@ You can verify a downloaded folder manifest against a delivery with `fileledger 
 
 ## Compare manifests from a terminal
 
-From a source checkout, compare two FileLedger JSON files with Node.js 24.
+Compare two FileLedger JSON files with Node.js 24. npm can run the package from the GitHub release asset.
+
+```sh
+npm exec --yes --ignore-scripts --package=https://github.com/YHQT-code/hanziva-bundlediff/releases/download/npm-v0.1.0/hanziva-bundlediff-0.1.0.tgz -- bundlediff before.json after.json
+```
+
+From a source checkout, use either command below.
 
 ```sh
 node cli/compare.mjs before.json after.json
