@@ -3,10 +3,17 @@
 }
 
 .verify-nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--accent);
   font-size: .83rem;
   font-weight: 650;
   text-underline-offset: .22em;
+}
+
+.verify-page :is(.action, .quiet-link) {
+  min-height: 44px;
 }
 
 .verify-layout {
@@ -225,5 +232,15 @@
   .verify-layout,
   .verify-commands {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .verify-page .intro {
+    padding-block: .9rem .75rem;
+  }
+
+  .verify-field {
+    margin-block: .7rem;
   }
 }
