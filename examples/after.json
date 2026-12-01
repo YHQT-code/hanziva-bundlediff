@@ -1,0 +1,20 @@
+{
+  "format": "hanziva-fileledger/v1",
+  "files": [
+    {
+      "path": "docs/hand-off.txt",
+      "size": 41,
+      "sha256": "88165c73b06226fcf9519acf1b9f42fcbd07550eb42ba1163ad3e2520b2ee62f"
+    },
+    {
+      "path": "images/cover-description.txt",
+      "size": 32,
+      "sha256": "98a15cdc900fec4ff7609b5e7c5c796b4e5033eb48bfc53819f816cb36caf45e"
+    },
+    {
+      "path": "reports/summary.csv",
+      "size": 19,
+      "sha256": "faf7433ac86444f5313af8ffc9647191c14565191bdf6ffec8eeb746eccca6ad"
+    }
+  ]
+}

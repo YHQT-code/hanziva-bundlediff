@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "state": "incomplete",
+  "exit_code": 0,
+  "started_at": "2026-12-01T19:00:00Z",
+  "finished_at": "2026-12-01T19:00:01Z",
+  "inputs": [
+    {
+      "path": "source/summary.csv",
+      "size": 19,
+      "sha256": "8478a9c68e434d53ee72a5e99da1e7b50590714ae3b3bc0f14611057cd3d1544"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "delivery/docs/hand-off.txt",
+      "size": 41,
+      "sha256": "88165c73b06226fcf9519acf1b9f42fcbd07550eb42ba1163ad3e2520b2ee62f"
+    },
+    {
+      "path": "delivery/reports/summary.csv",
+      "size": 19,
+      "sha256": "8478a9c68e434d53ee72a5e99da1e7b50590714ae3b3bc0f14611057cd3d1544"
+    },
+    {
+      "path": "delivery/reports/checkout.log",
+      "size": 48,
+      "sha256": "904da86763ff2fd4c43536af508fa328a1eda31830ffddd2dc1f2e2d3311091c"
+    },
+    {
+      "path": "delivery/reports/proof.txt",
+      "problem": "unreadable"
+    },
+    {
+      "path": "logs/build.log",
+      "size": 37,
+      "sha256": "fa10b85a3dbcdd3db55883715d32fed22a4e1edfac6b9ed33a1df7f380b414a7"
+    }
+  ],
+  "input_changes": []
+}

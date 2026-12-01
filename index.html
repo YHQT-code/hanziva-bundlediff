@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two SHA-256 file manifests and check a run receipt locally in your browser.">
+  <meta property="og:title" content="BundleDiff · Compare file deliveries">
+  <meta property="og:description" content="See how two deliveries differ, even when an edited file has the same byte count.">
+  <meta property="og:url" content="https://yhqt-code.github.io/hanziva-bundlediff/?example=1">
+  <meta property="og:image" content="https://yhqt-code.github.io/hanziva-bundlediff/assets/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BundleDiff comparing a sample delivery with one added, removed, modified and unchanged file.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>BundleDiff | Compare delivery manifests</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to comparison</a>
+  <header class="site-header">
+    <div class="page-width header-content">
+      <a href="./" class="wordmark" aria-label="BundleDiff home">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>BundleDiff</span>
+      </a>
+      <a class="maker" href="https://github.com/YHQT-code/hanziva-bundlediff" aria-label="BundleDiff source on GitHub">HANZIVA LABS</a>
+    </div>
+  </header>
+
+  <main class="page-width" id="main">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Compare delivery manifests</h1>
+        <p>See which files were added, removed, or modified. Check the output a run receipt recorded against the latest manifest.</p>
+      </div>
+      <div class="intro-actions">
+        <button class="action action-primary" id="load-example" type="button">Load example <span aria-hidden="true">↗</span></button>
+        <a class="quiet-link" id="share-example" href="?example=1">Copy example link</a>
+      </div>
+    </section>
+
+    <form class="inputs-panel" id="comparison-form" aria-label="Comparison inputs">
+      <div class="staging">
+        <div class="source-card">
+          <label class="file-pick" for="before-file">
+            <input id="before-file" class="visually-hidden file-input" type="file" accept=".json,application/json" aria-describedby="before-name">
+            <span class="file-number" aria-hidden="true">A</span>
+            <span class="file-content"><strong>Before manifest</strong><span id="before-name" class="file-name">Choose a FileLedger JSON</span></span>
+            <span class="file-plus" aria-hidden="true">+</span>
+          </label>
+          <button class="source-clear" type="button" data-clear="before" aria-label="Clear before manifest" hidden>Clear</button>
+        </div>
+        <div class="source-card">
+          <label class="file-pick" for="after-file">
+            <input id="after-file" class="visually-hidden file-input" type="file" accept=".json,application/json" aria-describedby="after-name">
+            <span class="file-number" aria-hidden="true">B</span>
+            <span class="file-content"><strong>After manifest</strong><span id="after-name" class="file-name">Choose a FileLedger JSON</span></span>
+            <span class="file-plus" aria-hidden="true">+</span>
+          </label>
+          <button class="source-clear" type="button" data-clear="after" aria-label="Clear after manifest" hidden>Clear</button>
+        </div>
+        <div class="source-card">
+          <label class="file-pick" for="receipt-file">
+            <input id="receipt-file" class="visually-hidden file-input" type="file" accept=".json,application/json" aria-describedby="receipt-name">
+            <span class="file-number" aria-hidden="true">R</span>
+            <span class="file-content"><strong>Run receipt <small>Optional</small></strong><span id="receipt-name" class="file-name">Choose a RunReceipt JSON</span></span>
+            <span class="file-plus" aria-hidden="true">+</span>
+          </label>
+          <button class="source-clear" type="button" data-clear="receipt" aria-label="Clear run receipt" hidden>Clear</button>
+        </div>
+      </div>
+      <div class="form-foot">
+        <p class="privacy"><span class="privacy-mark" aria-hidden="true"></span>Selected files stay in your browser.</p>
+        <div id="prefix-control" class="prefix-control" hidden>
+          <label for="receipt-prefix">Output prefix</label>
+          <input id="receipt-prefix" name="prefix" type="text" placeholder="e.g. delivery" spellcheck="false" autocomplete="off" aria-describedby="prefix-help">
+          <span class="visually-hidden" id="prefix-help">Leave blank to match receipt output paths from the receipt root. Enter a relative folder when the after manifest starts at that folder.</span>
+        </div>
+        <button class="action action-compare" id="compare-button" type="submit" disabled>Compare manifests <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+
+    <p id="app-error" class="error" role="alert" hidden></p>
+    <p id="app-notice" class="notice" role="status" hidden></p>
+    <p id="comparison-announcement" class="visually-hidden" role="status"></p>
+
+    <section class="empty-result" id="empty-result" aria-labelledby="empty-title">
+      <div class="empty-symbol" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div>
+        <h2 id="empty-title">The file changes will appear here</h2>
+        <p>Choose two manifests or load the bundled example.</p>
+      </div>
+    </section>
+
+    <section id="results" aria-label="Comparison results" hidden>
+      <div class="summary" id="summary" aria-label="Filter file changes"></div>
+      <div class="result-grid" id="result-grid">
+        <section class="result-card file-results" aria-labelledby="files-title">
+          <div class="card-head">
+            <div>
+              <h2 id="files-title">File changes</h2>
+              <p id="files-context"></p>
+            </div>
+            <button class="text-button" id="show-all" type="button" aria-pressed="true">All files</button>
+          </div>
+          <div id="file-list" class="file-list"></div>
+          <button id="show-more" class="text-button show-more" type="button" hidden>Show more files</button>
+        </section>
+        <section class="result-card receipt-results" id="receipt-results" aria-labelledby="receipt-title" hidden>
+          <div class="card-head">
+            <div>
+              <h2 id="receipt-title">Receipt check</h2>
+              <p id="receipt-context"></p>
+            </div>
+            <span class="state-badge" id="receipt-state"></span>
+          </div>
+          <div id="receipt-totals" class="receipt-totals"></div>
+          <ul id="receipt-list" class="receipt-list"></ul>
+          <button id="receipt-more" class="text-button show-more" type="button" hidden>Show more outputs</button>
+          <p class="receipt-note">Checks the recorded hashes and sizes against the after manifest.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
