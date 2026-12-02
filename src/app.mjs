@@ -388,4 +388,9 @@ get('folder-guidance').textContent = canChooseFolder
   ? `Each folder allows ${formatNumber(folderLimits.maxFiles)} files, ${formatMiB(folderLimits.maxFileBytes)} MiB per file and ${formatMiB(folderLimits.maxTotalBytes)} MiB total.`
   : 'Folder comparison needs HTTPS or localhost and a browser with folder selection. You can still compare JSON manifests.';
 renderControls();
-if (new URLSearchParams(location.search).get('example') === '1') void loadExample();
+if (new URLSearchParams(location.search).get('example') === '1') {
+  void loadExample().then(() => {
+    const receipt = get('receipt-results');
+    if (location.hash === '#receipt-results' && !receipt.hidden) receipt.scrollIntoView();
+  });
+}
